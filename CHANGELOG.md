@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-12
+
+### Security
+
+- Require Smarty 4.6.1 or later in the 4.x series and Keenly Database 1.28.1 or later in the 1.x series.
+- Authenticate the IV and ciphertext in new `OpensslEncryption()` payloads. Retain support for reading v2 payloads.
+- Restrict log file names and default the session cookie to `SameSite=Lax` when the setting is absent.
+- Limit method overrides in the request helper to POST and restrict catch-all dispatch to its registered HTTP method.
+
+### Fixed
+
+- Parse JSON request bodies and retain form fields when a method override is supplied.
+- Return a 404 for missing controllers and invalid actions. Accept capitalized controller filenames on case-sensitive systems.
+
+### Upgrade notes
+
+- Older readers cannot decrypt new v3 payloads. Coordinate the upgrade of applications that share encrypted data before issuing new payloads. Existing v2 data retains its original integrity limitations.
+- Route actions must be public instance methods with no required arguments. Names starting with an underscore are reserved.
+- Review the [database upgrade notes](https://github.com/keenlysoft/database/releases/tag/1.28.1) and [Smarty advisory](https://github.com/smarty-php/smarty/security/advisories/GHSA-p927-2m49-9p39).
+
 ## [2.5.0] - 2026-06-01
 
 ### Added
@@ -47,9 +67,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.3.6] - 2019-01-22
 
-Latest published GitHub release. The repository also contains unreleased fixes committed after this release.
+Historical release before the maintenance refresh.
 
-[Unreleased]: https://github.com/keenlysoft/keenly/compare/2.5.0...master
+[Unreleased]: https://github.com/keenlysoft/keenly/compare/2.5.1...master
+[2.5.1]: https://github.com/keenlysoft/keenly/compare/2.5.0...2.5.1
 [2.5.0]: https://github.com/keenlysoft/keenly/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/keenlysoft/keenly/compare/2.3.6...2.4.0
 [2.3.6]: https://github.com/keenlysoft/keenly/releases/tag/2.3.6

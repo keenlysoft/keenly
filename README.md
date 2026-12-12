@@ -61,11 +61,15 @@ use keenly\routes\routes;
 routes::get('', 'index@index');
 routes::get('home2/i/w', 'admin@index@home2');
 routes::post('contact', 'index@contact');
-routes::get('(:all)', false);
+// routes::get('(:all)', false); // Optional convention-based routing
 routes::keenly();
 ```
 
 The `index@index` handler resolves to the default project's `indexController::index()` method. See the [routing guide](doc/routes.md) for the existing routing conventions.
+
+Keep catch-all routing disabled unless you intend to expose controller methods by convention. Actions must be public instance methods with no required arguments and names that start with a letter. The request helper accepts method overrides only on POST. Route registration still uses the actual HTTP method.
+
+When upgrading to 2.5.1, update the framework, database and Smarty together with `composer update keenlysoft/keenly keenlysoft/database smarty/smarty --with-dependencies`. Review the [upgrade notes](CHANGELOG.md) before sharing encrypted payloads across application versions.
 
 For Nginx, route requests through your application's front controller:
 

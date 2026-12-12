@@ -91,7 +91,7 @@ class request{
             if ($contentType === 'application/json') {
                 $decoded = json_decode($this->getRawBody(), true);
                 $this->_bodyParams = is_array($decoded) ? $decoded : [];
-            } elseif ($this->getMethod() === 'POST') {
+            } elseif (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $this->_bodyParams = $_POST;
             } else {
                 $this->_bodyParams = [];
@@ -107,19 +107,13 @@ class request{
     
     public function getMethod()
     {
-        if (isset($_POST[$this->methodParam])) {
-            return is_string($_POST[$this->methodParam]) ? $this->normalizeMethod($_POST[$this->methodParam], 'POST') : 'POST';
+        $method = $_SERVER['REQUEST_METHOD'] ?? (isset($_POST[$this->methodParam]) ? 'POST' : 'GET');
+        $method = strtoupper($method);
+        if ($method !== 'POST') {
+            return $method;
         }
-    
-        if (isset($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'])) {
-            return is_string($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE']) ? $this->normalizeMethod($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'], 'GET') : 'GET';
-        }
-    
-        if (isset($_SERVER['REQUEST_METHOD'])) {
-            return $this->normalizeMethod($_SERVER['REQUEST_METHOD'], 'GET');
-        }
-    
-        return 'GET';
+        $override = $_POST[$this->methodParam] ?? $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ?? null;
+        return is_string($override) ? $this->normalizeMethod($override, $method) : $method;
     }
     
 

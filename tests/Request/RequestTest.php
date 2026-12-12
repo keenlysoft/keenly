@@ -46,6 +46,25 @@ class RequestTest extends TestCase
         self::assertSame('POST', (new request())->getMethod());
     }
 
+    public function testInvalidOverrideRetainsTheTransportMethodAndForm(): void
+    {
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] = 'invalid';
+        $_POST = ['name' => 'Ada'];
+        $request = new request();
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame($_POST, $request->post());
+    }
+
+    public function testOnlyPostAllowsAnOverride(): void
+    {
+        $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] = 'patch';
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+        self::assertSame('GET', (new request())->getMethod());
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        self::assertSame('PATCH', (new request())->getMethod());
+    }
+
     public function testParsesJsonRequestBody(): void
     {
         $_SERVER['REQUEST_METHOD'] = 'POST';

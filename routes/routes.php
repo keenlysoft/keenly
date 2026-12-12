@@ -37,6 +37,7 @@ class routes extends BaseRoutes{
             'HEAD',
             'POST',
             'PUT',
+            'PATCH',
             'DELETE',
             'CONNECT',
             'OPTIONS',
@@ -110,7 +111,7 @@ class routes extends BaseRoutes{
     }
     //
     private static function allRule(){
-        if(in_array("/(:all)",self::$Uri)){
+        if (self::hasCatchAll(self::$Rmethod, self::$PathParams)) {
             $pathurl = mb_substr(self::$Ruri, 1);
             $pathMethod = explode(DIRECTORY_SEPARATOR, $pathurl);
             if(!self::isValidPath($pathMethod)){
@@ -121,6 +122,11 @@ class routes extends BaseRoutes{
             return ;
         }
         self::error();
+    }
+
+    private static function hasCatchAll($method, array $routes)
+    {
+        return isset($routes['/(:all)'][1]) && $routes['/(:all)'][1] === strtolower($method);
     }
 
     private static function isValidPath(array $path){
@@ -153,19 +159,17 @@ class routes extends BaseRoutes{
     
     private static  function call_fun($class,$fun){
         
-        if(!class_exists($class)) {
-            echo "controller not class ". $class;
-            return ;
+        if (!class_exists($class)) {
+            // PSR-4 filenames on case-sensitive filesystems may start with a capital.
+            $parts = explode('\\', $class);
+            $controller = array_pop($parts);
+            $class = implode('\\', $parts).'\\'.ucfirst($controller);
         }
-      
-        $control = self::interest($class);
-        if (!self::isCallableAction($control, $fun)) {
+        if (!class_exists($class) || !self::isCallableAction($class, $fun)) {
             self::error();
-            return ;
-        } else {
-           $control->$fun();
-           return ;
-        } 
+            return;
+        }
+        self::interest($class)->$fun();
     }
     
     /**
@@ -183,17 +187,14 @@ class routes extends BaseRoutes{
     }
 
     private static function isCallableAction($control, $fun){
-        if (!is_string($fun) || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $fun)) {
-            return false;
-        }
-        if (strpos($fun, '__') === 0 || strpos($fun, '_') === 0) {
+        if (!is_string($fun) || !preg_match('/^[A-Za-z][A-Za-z0-9_]*$/D', $fun)) {
             return false;
         }
         if (!method_exists($control, $fun)) {
             return false;
         }
         $method = new \ReflectionMethod($control, $fun);
-        return $method->isPublic() && !$method->isStatic();
+        return $method->isPublic() && !$method->isStatic() && $method->getNumberOfRequiredParameters() === 0;
     }
     
     /**

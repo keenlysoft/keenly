@@ -22,6 +22,14 @@ class CommonCryptoTest extends TestCase
         self::assertNull(CryptoHelper::OpensslDecrypt(base64_encode($payload), 'test-key'));
     }
 
+    public function testVersionThreeAuthenticatesTheIv(): void
+    {
+        $payload = base64_decode(CryptoHelper::OpensslEncryption('keenly', 'test-key'));
+        self::assertSame('v3:', substr($payload, 0, 3));
+        $payload[3] = chr(ord($payload[3]) ^ 1);
+        self::assertNull(CryptoHelper::OpensslDecrypt(base64_encode($payload), 'test-key'));
+    }
+
     public function testDecryptsVersionTwoPayloadsForCompatibility(): void
     {
         $cipher = 'AES-256-CBC';

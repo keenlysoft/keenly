@@ -20,8 +20,8 @@
 	"require" : {
 		"php" : ">=7.4 <9.0",
 		"twbs/bootstrap" : "^4.6.2",
-		"smarty/smarty" : "^4.5",
-		"keenlysoft/database":"^1.28"
+		"smarty/smarty" : "^4.6.1",
+		"keenlysoft/database":"^1.28.1"
 	},
 	"autoload" : {
 		"psr-4" : {

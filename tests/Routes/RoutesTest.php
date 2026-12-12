@@ -27,7 +27,22 @@ class RoutesTest extends TestCase
     {
         self::assertFalse($this->isCallableAction(new RouteControllerFixture(), '_internal'));
         self::assertFalse($this->isCallableAction(new RouteControllerFixture(), '__construct'));
+        self::assertFalse($this->isCallableAction(new RouteControllerFixture(), 'needsArgument'));
+        self::assertFalse($this->isCallableAction(new RouteControllerFixture(), 'helper'));
+        self::assertFalse($this->isCallableAction(new RouteControllerFixture(), 'hidden'));
         self::assertTrue($this->isCallableAction(new RouteControllerFixture(), 'index'));
+    }
+
+    public function testCatchAllOnlyHandlesItsRegisteredMethod(): void
+    {
+        $method = new \ReflectionMethod(routes::class, 'hasCatchAll');
+        if (PHP_VERSION_ID < 80100) {
+            $method->setAccessible(true);
+        }
+        $rules = ['/(:all)' => [false, 'get'], '/form' => ['home@save', 'post']];
+        self::assertTrue($method->invoke(null, 'GET', $rules));
+        self::assertFalse($method->invoke(null, 'POST', $rules));
+        self::assertFalse($method->invoke(null, 'GET', []));
     }
 
     public function validPaths(): array
@@ -72,6 +87,10 @@ class RoutesTest extends TestCase
 
 class RouteControllerFixture
 {
+    public function needsArgument($id): void {}
+    public static function helper(): void {}
+    private function hidden(): void {}
+
     public function index(): void
     {
     }
